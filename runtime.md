@@ -132,6 +132,23 @@ An app runtime that exists on one operator's build and not another's
 of the same hardware is a runtime the app's author cannot plan for. If
 the runtime is there, make it part of the standard firmware.
 
+## Beyond the samples
+
+Every item above is what the small sample apps needed. The apps ISPs
+deploy in production need more: device identification, the home's DNS
+queries, the Wi-Fi driver, a USB radio, the telephone port.
+[What runs on gateways in production](production.md) goes through them.
+
+Provide those through the standard install arguments, so the ISP grants
+each app what it declares: TR-181 2.22's `InstallDU()` takes
+`HostObject`, `NetworkConfig` (with `ShareParentNetwork`,
+`AccessInterfaces` and `PortMapping`), `ApplicationData`,
+`RequiredRoles`, `Privileged` and `EnableHostNSCapabilities`. A
+container type built into the firmware for one partner's app works for
+that app on that build, and for nothing else. The
+[feature list](https://cpecontainers.io/features/) names each need and
+the argument that provides it.
+
 ## Three open firmwares against the list
 
 Observed with the sample apps, emulated. The builds are named in
