@@ -19,6 +19,14 @@ two, and they do opposite jobs.
 | `broker_controller_path` | a USP Service | Add an object of its own to the gateway's data model. Controllers then read it, set it and subscribe to it through the gateway's agent |
 | `broker_agent_path` | a USP client, acting as a Controller | Read, set, add and delete in the gateway's own data model |
 
+On all three firmwares these guides cover, the agent and the Broker are
+[obuspa](https://github.com/BroadbandForum/obuspa), the Broadband
+Forum's open-source reference USP agent (BSD 3-Clause). It publishes
+its TP-469 conformance results, and prplWare and RDK-B both build it
+in; on OpenWrt it comes from the iopsys feed. An app written against
+its sockets is written against the agent these gateways already run,
+so there is no second agent to install.
+
 TR-369 recommends `/var/run/usp/` for both. A runtime that passes them
 to an app usually mounts them at `/run/usp/` in the container.
 
