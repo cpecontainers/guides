@@ -5,7 +5,7 @@ the same standard, TR-181 `SoftwareModules`, and agree on less than
 that suggests: the app needed a different install on each.
 
 Everything here was seen running the
-[sample apps](https://github.com/broadbandhub), emulated in the
+[sample apps](https://github.com/cpecontainers), emulated in the
 [cpe-labs](https://github.com/ispx-limited/cpe-labs) harnesses. It
 describes these builds and no others.
 

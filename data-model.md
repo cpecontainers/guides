@@ -25,16 +25,16 @@ to an app usually mounts them at `/run/usp/` in the container.
 The first is how an app gets settings, results and events carried over
 the management session the gateway already has: no collector, no
 credential.
-[app-sample-usp-metrics](https://github.com/broadbandhub/app-sample-usp-metrics)
+[app-sample-usp-metrics](https://github.com/cpecontainers/app-sample-usp-metrics)
 is the smallest example.
 
 The second is how an app uses what the gateway knows.
-[app-sample-portal](https://github.com/broadbandhub/app-sample-portal)
+[app-sample-portal](https://github.com/cpecontainers/app-sample-portal)
 reads with it and
-[app-sample-parental-control](https://github.com/broadbandhub/app-sample-parental-control)
+[app-sample-parental-control](https://github.com/cpecontainers/app-sample-parental-control)
 writes with it.
 
-The [usp](https://github.com/broadbandhub/usp) library does both, in
+The [usp](https://github.com/cpecontainers/usp) library does both, in
 about 1,500 lines with no dependencies.
 
 ### 2. A data model client the firmware lends the app
