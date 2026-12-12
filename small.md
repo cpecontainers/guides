@@ -14,11 +14,11 @@ All built the same way, measured on prplOS 5.2.1. Binaries are the
 | App | What it carries | Binary | Memory |
 |---|---|---:|---:|
 | The template's heartbeat | An HTTP POST | 364 KB | 340 KB |
-| [probe](https://github.com/broadbandhub/app-sample-probe) | DNS, a ping socket, HTTP | 383 KB | 360 KB |
-| [usp-metrics](https://github.com/broadbandhub/app-sample-usp-metrics) | A USP Service | 397 KB | 390 KB |
-| [portal](https://github.com/broadbandhub/app-sample-portal) | A USP client and an HTTP server | 406 KB | 340 KB |
-| [parental-control](https://github.com/broadbandhub/app-sample-parental-control) | A USP client, HTTP and a JSON parser | 434 KB | 420 KB |
-| [bufferbloat](https://github.com/broadbandhub/app-sample-bufferbloat) | DNS, HTTP and several threads | 442 KB | 440 KB |
+| [probe](https://github.com/cpecontainers/app-sample-probe) | DNS, a ping socket, HTTP | 383 KB | 360 KB |
+| [usp-metrics](https://github.com/cpecontainers/app-sample-usp-metrics) | A USP Service | 397 KB | 390 KB |
+| [portal](https://github.com/cpecontainers/app-sample-portal) | A USP client and an HTTP server | 406 KB | 340 KB |
+| [parental-control](https://github.com/cpecontainers/app-sample-parental-control) | A USP client, HTTP and a JSON parser | 434 KB | 420 KB |
+| [bufferbloat](https://github.com/cpecontainers/app-sample-bufferbloat) | DNS, HTTP and several threads | 442 KB | 440 KB |
 
 The floor is about 360 KB: that is a Rust program that does almost
 nothing, statically linked. Everything an app does on top of it costs

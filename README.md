@@ -16,7 +16,7 @@ who build a gateway's firmware, and the people who put an app on it.
 
 Every statement about a firmware here was observed by running an app on
 it, and names the build. The apps are the samples in the
-[broadbandhub](https://github.com/broadbandhub) organisation; the
+[cpecontainers](https://github.com/cpecontainers) organisation; the
 gateways are prplOS, OpenWrt and RDK-B, emulated in the
 [cpe-labs](https://github.com/ispx-limited/cpe-labs) harnesses, which
 anyone can run again.

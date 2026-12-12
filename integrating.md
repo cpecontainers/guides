@@ -130,7 +130,7 @@ A first test on a real gateway needs no production system:
 The [cpe-labs](https://github.com/ispx-limited/cpe-labs) harnesses run
 prplOS, OpenWrt and RDK-B firmware in containers, and the app
 template's
-[testing guide](https://github.com/broadbandhub/app-template/blob/main/docs/testing.md)
+[testing guide](https://github.com/cpecontainers/app-template/blob/main/docs/testing.md)
 is this procedure written out. Do it there first: most of what goes
 wrong on a real gateway goes wrong there too, for free.
 
