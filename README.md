@@ -6,6 +6,7 @@ who build a gateway's firmware, and the people who put an app on it.
 
 | Guide | For | |
 |---|---|---|
+| [What runs on gateways in production](production.md) | Everyone | The kinds of app ISPs deploy, what each needs from the gateway, and what follows for a runtime |
 | [What a gateway should give an app](runtime.md) | Gateway vendors | The runtime an installed app needs, as a list to build against and to be asked for |
 | [Before you promise an app on a gateway](integrating.md) | ISPs and integrators | What to find out about a model and its firmware, in the order that saves time |
 | [Reaching the gateway's data model](data-model.md) | App developers | The ways firmware lets an app read and change the data model, and what each one trusts |
