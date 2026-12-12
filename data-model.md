@@ -23,9 +23,11 @@ On all three firmwares these guides cover, the agent and the Broker are
 [obuspa](https://github.com/BroadbandForum/obuspa), the Broadband
 Forum's open-source reference USP agent (BSD 3-Clause). It publishes
 its TP-469 conformance results, and prplWare and RDK-B both build it
-in; on OpenWrt it comes from the iopsys feed. An app written against
-its sockets is written against the agent these gateways already run,
-so there is no second agent to install.
+in. OpenWrt itself ships no USP agent: neither its own repository nor
+its official feeds carry one. The OpenWrt build here adds obuspa from
+the iopsys feed, and a stock OpenWrt image needs the same before any of
+this applies. An app written against these sockets is written against
+the agent prplOS and RDK-B already run.
 
 TR-369 recommends `/var/run/usp/` for both. A runtime that passes them
 to an app usually mounts them at `/run/usp/` in the container.
