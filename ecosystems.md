@@ -12,6 +12,7 @@ describes these builds and no others.
 | | prplOS | OpenWrt | RDK-B |
 |---|---|---|---|
 | Build | 5.2.1, `r0+32319-24d86c7a82`, x86-64 | 24.10.8, `r29233-443ec4032a`, x86-64, with the iopsys TR-181 stack | 2026Q1 reference image, arm64 |
+| USP agent and Broker | obuspa | obuspa | obuspa |
 | Software modules | Timingila, Cthulhu, Rlyeh | swmodd | dsm |
 | Container runtime | LXC 5.0.3 | crun | Dobby |
 | Execution environment | `generic` | `oci`, named by path | `default`, `test`, `user` |
