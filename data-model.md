@@ -116,10 +116,19 @@ itself. Two consequences:
 A write that succeeds has been stored. Whether the gateway then does
 anything is a separate question, answered only by watching.
 
-On prplOS 5.2.1 a deny rule written to `Device.Hosts.AccessControl.`
-for an address the gateway had never seen was stored, read back, and
-produced no firewall rule. Whether one for a device that is present
-does was not tested: the harness has no device on its LAN.
+On prplOS 5.2.1, with a device on the gateway's LAN to watch, a row in
+`Device.Hosts.AccessControl.` became a firewall rule on that device's
+MAC address within seconds, and the device lost the internet and kept
+the gateway. A row for an address the gateway had never seen produced no
+rule until the device appeared.
+
+The same test caught an app getting the standard wrong. Under
+`AccessPolicy` `Deny`, TR-181 says a schedule is ignored and the device
+is blocked at all hours. A schedule means something only under `Allow`,
+where each row is a time the device may be online. The parental control
+sample wrote its blocked hours under `Deny`, read back exactly as
+written, and blocked the device all day. Reading the table would never
+have shown it. Watching the device did.
 
 So an app that changes the gateway reports what it wrote, and its
 compatibility record says separately whether the effect was seen.
