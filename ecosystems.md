@@ -35,18 +35,26 @@ around the same binary, built once per configuration.
 
 | | prplOS | OpenWrt | RDK-B |
 |---|---|---|---|
-| Network by default | Loopback only | An address on the LAN bridge, by DHCP | The gateway's own |
+| Network by default | Loopback only | An address on the LAN bridge, by DHCP | The gateway's own, or none if the bundle asks for a namespace |
 | To reach the WAN | Name `Lan` and `Wan` at install | Nothing | Nothing |
 | Measures from | Behind the gateway, on a container bridge | Behind the gateway, on the LAN | The gateway itself |
 | Resolver | `/etc/resolv.conf` provided | No file. The default gateway answers | The gateway's file, if the bundle mounts it |
 | Ping socket | No | No | Yes |
 | stdout | Discarded | In the system log | Not looked at |
-| USP Broker sockets | Both, when the install asks | The one for Services, always | Not tried |
+| USP Broker sockets | Both, when the install asks | The one for Services, always | Both, when the bundle binds them in |
 
 RDK-B is the odd one out in a useful way. With no network namespace of
 its own the app measures the subscriber's line directly and may use
 ICMP. The other two give more isolation and a view from inside the
-home.
+home. The isolation is the bundle's to choose: a network namespace in
+its `config.json` leaves the app only loopback, which is what an app
+that talks to nothing but the Broker should ask for.
+
+Every sample's release carries a bundle for 64-bit Arm and one for
+armv7, made by the `rdkb/bundle.sh` in the
+[app template](https://github.com/cpecontainers/app-template). An
+operator who needs other settings makes a bundle around the released
+binary with the same script.
 
 ## Staying and going
 
@@ -84,7 +92,8 @@ gateway. A table that says `Active` has told you a process exists.
 
 - Hardware. Every run here was emulated.
 - Any vendor's firmware.
-- RDK-B beyond one sample installed from a bundle made by hand.
+- RDK-B on 32-bit Arm. The armv7 bundle has run only on the 64-bit
+  reference image, as a 32-bit process.
 - Updating an installed app, on any of the three.
 - Privileged installs, and what each firmware does with
   `RequiredRoles`.

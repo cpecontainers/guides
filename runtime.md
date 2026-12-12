@@ -158,14 +158,14 @@ Observed with the sample apps, emulated. The builds are named in
 |---|---|---|---|
 | 1. Lifecycle | Yes | Yes | Not restarted after a reboot |
 | 2. Settings at install | Yes | Dropped on a first install, as shipped | No: built into the package |
-| 3. A network, stated | Only if asked for, and silent if not | Yes, on the LAN | The gateway's own |
+| 3. A network, stated | Only if asked for, and silent if not | Yes, on the LAN | The gateway's own, or none, as the package says |
 | 3. A resolver | Yes | No file; the gateway answers | If the package mounts it |
 | 4. Privileges by asking | Not tried | Not tried | The package decides |
 | 5. Permission to send | By naming `Wan` at install | Yes | Yes |
 | 6. Limits readable | Storage yes, memory reads -1 | Not looked at | Not looked at |
 | 7. Image by reference | Yes, one architecture per tag | Yes, multi-architecture | No: a bundle over HTTP |
 | 8. Output in the log | No | Yes | Not looked at |
-| 9. Broker sockets | Both, if the install asks | The one for Services | Not tried |
+| 9. Broker sockets | Both, if the install asks | The one for Services | Both, if the package binds them in |
 
 "Not tried" and "not looked at" mean exactly that. An empty cell would
 have looked like a pass.
