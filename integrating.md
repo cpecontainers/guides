@@ -118,6 +118,14 @@ Give each build of the app something that tells it apart in its
 reports. Then an old process still running after an upgrade is seen at
 once.
 
+## 6a. Watch what it does to the home
+
+An app that changes the gateway, or serves the home, is checked from a
+device in the home: a phone that loses the internet when it should, a
+page that loads from the living room. Reading the data model shows what
+was written, not what it did. The cpe-labs prplOS harness can put one
+device on the gateway's LAN for this (`HOME_DEVICE`).
+
 ## 7. Test without deploying anything
 
 A first test on a real gateway needs no production system:
