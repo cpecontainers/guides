@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Links between the guides resolve
+        run: |
+          fail=0
+          for f in *.md; do
+            for target in $(grep -o '](\([a-z-]*\.md\))' "$f" | tr -d '()]' ); do
+              [ -f "$target" ] || { echo "$f links to $target, which does not exist"; fail=1; }
+            done
+          done
+          exit $fail
