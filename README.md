@@ -12,6 +12,8 @@ who build a gateway's firmware, and the people who put an app on it.
 | [Reaching the gateway's data model](data-model.md) | App developers | The ways firmware lets an app read and change the data model, and what each one trusts |
 | [Keeping an app small](small.md) | App developers | What a few hundred kilobytes takes, with what each choice cost |
 | [Three ecosystems compared](ecosystems.md) | Everyone | How prplOS, OpenWrt and RDK-B differ for the same app |
+| [Apps on gateways with no app runtime](legacy.md) | Gateway vendors, ISPs and integrators | Delivering an app as a static binary or a script: what the vendor builds in once, whose key it is, and how an ISP rolls it out |
+| [Release, recipe and report formats](formats.md) | Everyone building one | The signed release manifest, the recipe of what to collect, and the report sent home. A draft |
 
 ## Where this comes from
 
@@ -23,7 +25,9 @@ gateways are prplOS, OpenWrt and RDK-B, emulated in the
 anyone can run again.
 
 That is also the limit. Nothing here was measured on hardware, and
-nothing describes a vendor's own firmware. Where a guide gives general
+nothing describes a vendor's own firmware. The two guides on gateways
+with no app runtime are a design being built, and say so; they will
+report what is seen as it runs. Where a guide gives general
 advice that goes beyond those three, it says so.
 
 Two things hold across all of it:
