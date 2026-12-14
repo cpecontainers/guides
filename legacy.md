@@ -23,9 +23,13 @@ gateway's data model where that already holds what the app would
 collect ([Reaching the gateway's data model](data-model.md)).
 
 The formats named below are specified in
-[Release, recipe and report formats](formats.md). This guide is a
-design: the reference loader and runner are being built in the open,
-and this page will say what was seen when they run.
+[Release, recipe and report formats](formats.md), and a reference loader,
+runner, signing tool and receiver are in
+[script-template](https://github.com/cpecontainers/script-template). They
+have run on OpenWrt in [cpe-labs](https://github.com/ispx-limited/cpe-labs)
+as a stand-in, because it is open and anyone can run it again. The
+gateways this is for are closed vendor firmware, and each gets its own
+result when it is run.
 
 ## What the vendor builds in, once per model
 
@@ -34,7 +38,7 @@ As little as possible, so that it never has to change:
 - **The ISP's public key**, and a second one for when the first is
   replaced. Two keys from the first release is the difference between
   rotating a key and respinning firmware.
-- **A loader** of about 50 lines of POSIX shell: fetch the ISP's
+- **A loader** in POSIX shell, under 200 lines: fetch the ISP's
   release manifest, check its signature, fetch the file for this
   gateway, check its hash, start it. It writes only to memory (tmpfs),
   never to flash.

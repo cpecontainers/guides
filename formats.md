@@ -5,12 +5,14 @@ the ISP's signed release manifest, the recipe of what to collect, and
 the report sent home. For what they are for, read
 [Apps on gateways with no app runtime](legacy.md) first.
 
-This is a draft, version 1 of each format, and may change until the
-reference loader and runner have run on firmware.
+This is a draft, version 1 of each format. The reference loader, runner
+and receiver are in
+[script-template](https://github.com/cpecontainers/script-template), and
+what running them on firmware changed is written in below.
 
 All three are plain text, UTF-8, with LF line endings: one item per
 line, its words separated by single spaces. That is deliberate. A
-loader of 50 lines of busybox shell has to read the manifest, and a
+loader in busybox shell has to read the manifest, and a
 shell reads lines with `read`; it has no JSON parser. A line whose first
 word a reader does not know is ignored, so a later version can add
 lines. Blank lines and lines starting with `#` are ignored.
@@ -24,7 +26,7 @@ hash.
 cpecontainers-manifest 1
 app wifi-stats
 sequence 1797206400
-expires 2026-12-21T00:00:00Z
+expires 1797811200
 report https://collector.isp.example/v1/reports
 file binary linux/arm64 9f8a...e1 412544 https://updates.isp.example/wifi-stats/0.2.0/wifi-stats-aarch64
 file binary linux/arm/v7 1c2d...07 398112 https://updates.isp.example/wifi-stats/0.2.0/wifi-stats-armv7
@@ -37,7 +39,7 @@ recipe 77aa...10 2210 https://updates.isp.example/wifi-stats/recipes/nl80211-1.r
 | `cpecontainers-manifest 1` | First line, always. The format and its version |
 | `app NAME` | The app, as named in its `app.yaml` |
 | `sequence N` | A whole number that only grows. A loader refuses a manifest whose sequence is lower than one it has run since it started |
-| `expires TIME` | RFC 3339 in UTC. A loader refuses the manifest after it. Keep it short, a week or two, since it is what bounds a replay after a reboot |
+| `expires SECONDS` | Seconds since the epoch. A loader refuses the manifest after it. Keep it short, a week or two, since it is what bounds a replay after a reboot. Seconds, because busybox `date` cannot be relied on to read a calendar date |
 | `report URL` | Where the app sends its reports |
 | `file FORM PLATFORM SHA256 BYTES URL` | A file the gateway may run. `FORM` is `binary` or `script`. `PLATFORM` is an OCI platform such as `linux/arm64` for a binary, and `any` for a script. `SHA256` is lower-case hex |
 | `recipe SHA256 BYTES URL` | The recipe the app runs, for an app that takes one |
@@ -120,9 +122,17 @@ check. The rules for one in the cpecontainers index:
 What a collecting app sends home, by HTTP `POST` to the manifest's
 `report` URL:
 
-- `Content-Type: application/vnd.cpecontainers.report`
-- `Content-Encoding: gzip` when the gateway has `gzip`
-- `Authorization: Bearer CREDENTIAL`, with the gateway's own credential
+- `Authorization: Basic`, with the gateway's device ID as the user and
+  its own credential as the password. A runner sends it with every
+  request: some clients, `uclient-fetch` among them, do not answer a
+  challenge to a POST.
+- The body compressed with gzip when the gateway can send it whole. A
+  receiver recognises gzip by its first two bytes, `1f 8b`, not by a
+  header, since not every client can set one. busybox `wget` sends a
+  file only up to its first NUL byte, so a report sent with it is never
+  compressed.
+- A receiver accepts the body whole or chunked: `uclient-fetch` sends a
+  file chunked.
 
 ```
 cpecontainers-report 1
@@ -149,7 +159,7 @@ section net.dev 1797206401 1 0 1024
 | `firmware VERSION` | The firmware build |
 | `tools NAME...` | Which of the tools the app looked for were there |
 | `time START END` | The window the report covers, in seconds since the epoch |
-| `section ID TIME MS EXIT BYTES` | One item: its ID from the recipe, when it ran, how long it took in milliseconds, its exit status, and how many bytes follow |
+| `section ID TIME MS EXIT BYTES` | One item: its ID from the recipe, when it ran, how long it took in milliseconds (whole seconds from a shell runner, which has no finer clock), its exit status, and how many bytes follow |
 
 After a `section` line come exactly `BYTES` bytes, the item's output as
 it was, then one LF. The output is not parsed or changed on the gateway:
