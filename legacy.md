@@ -146,6 +146,7 @@ anything. Each answer can end the work.
 | Free memory with everything running, and the size of tmpfs | The app and its downloads live in memory. A gateway with 64 MB of RAM may have no room |
 | The shell | busybox `ash` is the norm. Scripts are written for POSIX `sh`, never for bash |
 | `curl` or `wget`, and whether either does TLS | The script form needs one. The binary form needs neither |
+| Where the gateway's own processes can reach, and on which ports | Often not where the subscriber's traffic goes: a gateway may route its own traffic over the operator's management network, and let it out on ports 80 and 443 only. The ISP's update server and the report receiver have to sit where the gateway can reach them, on one of those ports. Test from a process on the gateway, never from anywhere else |
 | `usign` or `openssl`, and the OpenSSL version | Decides which signature the loader can check |
 | The WiFi chipset and the tools that read it | The same data comes from different tools per chipset: `iw` on drivers that use the kernel's nl80211, the chipset vendor's own tools on others |
 | What reading those tools costs | Read-only queries only. Never anything that starts a scan, which interrupts the devices connected |
