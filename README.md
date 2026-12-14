@@ -26,8 +26,8 @@ anyone can run again.
 
 That is also the limit. Nothing here was measured on hardware, and
 nothing describes a vendor's own firmware. The two guides on gateways
-with no app runtime are a design being built, and say so; they will
-report what is seen as it runs. Where a guide gives general
+with no app runtime were proven on OpenWrt as a stand-in for the closed
+firmware they are for, and say so. Where a guide gives general
 advice that goes beyond those three, it says so.
 
 Two things hold across all of it:
