@@ -56,8 +56,11 @@ otherwise the script. The platform comes from `uname -m`:
 | `x86_64` | `linux/amd64` |
 | `aarch64` | `linux/arm64` |
 | `armv7l` | `linux/arm/v7` |
-| `mips` | `linux/mips` |
-| `mipsel` | `linux/mipsle` |
+| `mips` | `linux/mips`, or `linux/mipsle` on a little-endian CPU |
+| `mips64` | `linux/mips64`, or `linux/mips64le` on a little-endian CPU |
+
+A MIPS kernel reports the same `uname -m` for both byte orders, so the
+loader reads the order from the ELF header of `/bin/sh`.
 
 ### Signatures
 
