@@ -28,8 +28,9 @@ runner, signing tool and receiver are in
 [script-template](https://github.com/cpecontainers/script-template). They
 have run on OpenWrt in [cpe-labs](https://github.com/ispx-limited/cpe-labs)
 as a stand-in, because it is open and anyone can run it again. The
-gateways this is for are closed vendor firmware, and each gets its own
-result when it is run.
+gateways this is for are closed vendor firmware. On one of those, a gateway
+with a Broadcom Wi-Fi chipset, the runner and its recipe have been run by
+hand and every command returned. The loader has not run on one.
 
 ## What the vendor builds in, once per model
 
