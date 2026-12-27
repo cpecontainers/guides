@@ -1,21 +1,34 @@
 # What runs on gateways in production
 
-The [sample apps](https://github.com/cpecontainers) here are teaching
-examples: small, unprivileged, needing almost nothing from the gateway.
-The apps ISPs actually put on gateways are mostly commercial agents,
-and almost every one needs a particular slice of the gateway to do its
-job. This guide is what those apps are, what each kind needs, and what
+The apps ISPs put on gateways are mostly commercial agents, and almost
+every one needs a particular slice of the gateway to do its job. The
+[sample apps](https://github.com/cpecontainers) are small open examples of
+several of the same kinds, and each section says which. This guide is what those apps are, what each kind needs, and what
 that means for anyone building a gateway's app runtime.
 
 Everything here is from the vendors' and operators' own public
-material, dated where it matters. It describes no vendor's firmware.
+material, dated where it matters, and was last checked in December 2026.
+It describes no vendor's firmware. ISPs publish which platform they run far
+more often than which apps, so an app named here is an example and not a
+count.
 
 ## It is already at scale
 
 In May 2025 AT&T said it
 [runs prplLCM on more than 12 million broadband gateways](https://www.att.com/es-us/sdabout/story/2025/prpl-foundation-life-cycle-management.html).
-It had first used containers for security apps, found they used CPU and
-memory even when idle, and by 2022 needed a more efficient system.
+Its first containerised app was
+[ActiveArmor internet security](https://www.sdxcentral.com/news/att-broadband-cpes-gain-powerful-container-management-update/),
+which grew to millions of active containers. The framework they ran on used
+CPU and memory even where nothing was installed, and by 2022 AT&T needed a
+more efficient one.
+
+Others are on their way. A November 2025
+[HardenStance report](https://www.hardenstance.com/wp-content/uploads/2025/11/Smart-Home-Security-at-Scale-using-prpl-FINAL.pdf)
+has Vodafone running prpl's LCM on RDK-B in the UK and Germany, Orange about
+to launch prpl gateways in Morocco with a Bitdefender security app, and
+Verizon planning up to 10 million gateways in 2026. In 2026 Orange
+[asked startups for apps](https://orangefabfrance.fr/en/news/vivatech-2026-all-aboard-the-journey-continues/)
+to run in containers on its Livebox.
 
 In March 2025 Nokia's
 [Corteca Marketplace](https://nokia.com/about-us/news/releases/2025/03/26/nokia-expands-collection-of-broadband-applications-for-service-providers-to-monetize-the-connected-home)
@@ -36,17 +49,27 @@ rules, warns of compromised devices.
 
 - AT&T's ActiveArmor internet security
   [protects the network through AT&T's own gateways](https://www.att.com/support/article/internet/KM1399140/);
-  devices behind a third-party router are not covered.
+  devices behind a third-party router are not covered. It runs there as a
+  container.
 - Comcast's xFi Advanced Security was, at its launch in 2019,
   [powered in part by Cujo AI](https://corporate.comcast.com/press/releases/comcast-launches-digital-security-to-protect-wifi-devices),
-  built into the gateway.
+  built into the gateway. In June 2026 CUJO AI
+  [showed its first containerised app](https://cujo.com/newsroom/cujo-ai-unveils-first-rdk-containerized-app/)
+  for RDK-B, installed without a firmware release.
 - F-Secure sells
   [router security to operators as Sense](https://f-secure.com/en/partners/operators/solutions/connected-home-security),
   embedded in partners' routers.
 
 Needs: `dns-forwarding`, `device-identity`, `dhcp-leases`,
-`tr181-hosts-accesscontrol` or `firewall-rules`, and for intrusion
-detection `traffic-visibility`.
+`tr181-hosts-accesscontrol` or `firewall-rules`. To find an infected
+device, a view of the home's connections: `host-network`, or the gateway's
+answer over USP. To look inside traffic, `traffic-visibility`.
+
+Samples: [dns-filter](https://github.com/cpecontainers/app-sample-dns-filter),
+[parental-control](https://github.com/cpecontainers/app-sample-parental-control)
+and [iot-guard](https://github.com/cpecontainers/app-sample-iot-guard),
+which spots a device that starts to scan or flood and can block it. All
+three run on prplOS, OpenWrt and RDK-B.
 
 ### Device identification
 
@@ -63,6 +86,9 @@ Needs: `dhcp-leases`, `hosts-table`, `mdns`.
 This is the kind that should be shared. Security, parental control and
 gaming apps all need it, and three apps each identifying every device
 is three times the work and three different answers.
+[device-identity](https://github.com/cpecontainers/app-sample-device-identity)
+is a sample of sharing it: one app works it out and publishes a table the
+others read.
 
 ### Wi-Fi optimisation and mesh
 
@@ -79,6 +105,10 @@ between gateway and extenders, and reports Wi-Fi experience to a cloud.
 
 Needs: `wifi-data-model`, `wifi-driver`, `easymesh`,
 `persistent-storage`, `collector`.
+
+Sample: [wifi](https://github.com/cpecontainers/app-sample-wifi), which
+collects what the driver's own tools print, for gateways with no app
+runtime.
 
 ### Experience and speed measurement
 
@@ -98,9 +128,10 @@ operator's support desk, for marketing, or for a regulator.
 Needs: `host-network`, `ping-socket`, `wan-egress-tcp`,
 `wan-egress-udp`, `test-server`, `collector`.
 
-The cpecontainers [probe](https://github.com/cpecontainers/app-sample-probe)
-and [bufferbloat](https://github.com/cpecontainers/app-sample-bufferbloat)
-samples are small open examples of this kind.
+Samples: [probe](https://github.com/cpecontainers/app-sample-probe),
+[bufferbloat](https://github.com/cpecontainers/app-sample-bufferbloat), and
+[lmap](https://github.com/cpecontainers/app-sample-lmap), which runs the
+gateway's own speed tests on a schedule the ACS writes once for a fleet.
 
 ### Wi-Fi motion sensing
 
@@ -135,6 +166,10 @@ A [Matter controller and a Thread border router](https://www.nxp.com/company/abo
 are separate roles, often in one box. A gateway without an 802.15.4
 radio needs one added, for example a USB Thread radio running
 OpenThread Border Router firmware.
+
+Energy is a newer case. In August 2026 Presciense announced
+[a smart meter agent](https://pressat.co.uk/releases/presciense-turns-the-broadband-gateway-into-a-smart-energy-platform-57035989a23362d83d97835b8d976d70/)
+of under 8 MB, packaged for both prplOS and RDK-B, for gateways with Zigbee.
 
 Needs: `usb-device`, `tun`, `mdns`, `persistent-storage`.
 
@@ -190,9 +225,19 @@ one of each, offered to every app through a socket, costs less memory
 and gives one answer. Today they are usually built into each vendor's
 agent.
 
-### Hardware acceleration hides traffic
+### Hardware acceleration hides packets, not connections
 
-A gateway forwards most traffic in hardware, where software never sees
-it. An app that needs to see traffic either works from DNS and flows,
-or costs the line's speed by turning acceleration off. Ask which before
-installing one.
+A gateway forwards most packets in hardware, where software never sees
+them. The first packet of a connection still goes through the kernel, TCP
+and UDP alike, which is how the hardware learns what to do with the rest.
+Linux [documents this](https://docs.kernel.org/networking/nf_flowtable.html)
+for its own offload, and keeps an offloaded connection in its table.
+
+So an app can see **who a device contacts** without costing the line any
+speed. iot-guard works from that alone. What it cannot see is what comes
+after: the contents, and often an up-to-date count of bytes. An app that
+needs those has to turn acceleration off, or be given a copy by the
+chipset. Ask which before installing one.
+
+This is how the kernel is documented to work. The samples have not been run
+on a gateway with hardware acceleration.

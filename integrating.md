@@ -95,6 +95,8 @@ For the container the app will actually run in:
 - Is it unprivileged? Which capabilities does it keep? Without
   `CAP_NET_RAW` or a ping socket there is no ICMP, and the app must
   measure another way and say so.
+- Who chose that: the install, or the package's own `config.json`? Where
+  it is the package, read the file before installing it.
 - What is mounted in from the gateway: the Broker's sockets, a
   resolver file, tools?
 - What limits apply: memory, CPU share, storage?
@@ -123,8 +125,13 @@ once.
 An app that changes the gateway, or serves the home, is checked from a
 device in the home: a phone that loses the internet when it should, a
 page that loads from the living room. Reading the data model shows what
-was written, not what it did. The cpe-labs prplOS harness can put one
-device on the gateway's LAN for this (`HOME_DEVICE`).
+was written, not what it did. All three cpe-labs harnesses can put one
+device on the gateway's LAN for this (`HOME_DEVICE=1`).
+
+Then remove the app while it is doing something, and look again from the
+device. An app that blocks a device, or answers the home's DNS, has to give
+back what it took. How long it gets for that is the runtime's decision,
+and can be half a second.
 
 ## 7. Test without deploying anything
 
@@ -140,7 +147,10 @@ prplOS, OpenWrt and RDK-B firmware in containers, and the app
 template's
 [testing guide](https://github.com/cpecontainers/app-template/blob/main/docs/testing.md)
 is this procedure written out. Do it there first: most of what goes
-wrong on a real gateway goes wrong there too, for free.
+wrong on a real gateway goes wrong there too, for free. The harnesses also
+fix some of what they found wrong, so read
+[what they change](ecosystems.md)
+before taking a pass there as a pass on a gateway.
 
 ## Rules for a subscriber's gateway
 

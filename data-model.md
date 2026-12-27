@@ -1,154 +1,167 @@
 # Reaching the gateway's data model
 
 For app developers. A gateway already knows a great deal: its
-interfaces, the devices in the home, its Wi-Fi. An app that can read
-that needs no drivers of its own, and an app that can add to it needs
-no reporting path of its own. Whether it can do either is the
-firmware's decision, and there are only a few ways firmware makes it.
+interfaces, the devices in the home, its Wi-Fi, every connection it
+forwards. An app that can read that needs no drivers of its own, and an
+app that can add to it needs no reporting path of its own.
 
-## The ways
+**On all three firmwares these guides cover, an app can do both, over
+USP.** The same code does it on each. What differs is how the app gets to
+the sockets, and which tables are there when it does. This guide is those
+differences, and what to know before relying on them.
 
-### 1. The USP Broker's sockets
+Checked on 27 December 2026 against prplOS 5.2.1, OpenWrt 24.10.8 with
+the iopsys stack, and RDK-B 2026Q1, all emulated in
+[cpe-labs](https://github.com/ispx-limited/cpe-labs).
 
-A gateway that implements TR-369 runs a USP Broker, and the Broker
-listens on Unix domain sockets for programs on the gateway. There are
-two, and they do opposite jobs.
+## Two sockets, two jobs
+
+A gateway that implements TR-369 runs a USP Broker, which listens on Unix
+domain sockets for programs on the gateway.
 
 | Socket | The app is | It can |
 |---|---|---|
-| `broker_controller_path` | a USP Service | Add an object of its own to the gateway's data model. Controllers then read it, set it and subscribe to it through the gateway's agent |
-| `broker_agent_path` | a USP client, acting as a Controller | Read, set, add and delete in the gateway's own data model |
+| `broker_controller_path` | a USP Service | Add an object of its own to the gateway's data model. Controllers read it, set it and subscribe to its events through the gateway's agent |
+| `broker_agent_path` | a USP client, acting as a Controller | Read, set, add, delete and run commands in the gateway's own data model |
 
-On all three firmwares these guides cover, the agent and the Broker are
-[obuspa](https://github.com/BroadbandForum/obuspa), the Broadband
-Forum's open-source reference USP agent (BSD 3-Clause). It publishes
-its TP-469 conformance results, and prplWare and RDK-B both build it
-in. OpenWrt itself ships no USP agent: neither its own repository nor
-its official feeds carry one. The OpenWrt build here adds obuspa from
-the iopsys feed, and a stock OpenWrt image needs the same before any of
-this applies. An app written against these sockets is written against
-the agent prplOS and RDK-B already run.
+The first gives an app settings, results and events over the management
+session the gateway already has: no collector, no credential. The second
+is how an app uses what the gateway knows, and how it changes the
+gateway.
 
-TR-369 recommends `/var/run/usp/` for both. A runtime that passes them
-to an app usually mounts them at `/run/usp/` in the container.
+TR-369 recommends `/var/run/usp/` for both. In a container they are
+usually at `/run/usp/`. Look in both places.
 
-The first is how an app gets settings, results and events carried over
-the management session the gateway already has: no collector, no
-credential.
-[app-sample-usp-metrics](https://github.com/cpecontainers/app-sample-usp-metrics)
-is the smallest example.
+All three firmwares run the same Broker,
+[obuspa](https://github.com/BroadbandForum/obuspa), the Broadband Forum's
+reference agent. OpenWrt itself ships no USP agent: it comes with the
+iopsys feed.
 
-The second is how an app uses what the gateway knows.
-[app-sample-portal](https://github.com/cpecontainers/app-sample-portal)
-reads with it and
-[app-sample-parental-control](https://github.com/cpecontainers/app-sample-parental-control)
-writes with it.
+### Samples to start from
 
-The [usp](https://github.com/cpecontainers/usp) library does both, in
-about 1,500 lines with no dependencies.
+| Sample | Service | Client |
+|---|---|---|
+| [usp-metrics](https://github.com/cpecontainers/app-sample-usp-metrics) | The smallest one | - |
+| [portal](https://github.com/cpecontainers/app-sample-portal) | - | Reads only |
+| [device-identity](https://github.com/cpecontainers/app-sample-device-identity) | A table of devices | Reads the hosts and DHCP |
+| [parental-control](https://github.com/cpecontainers/app-sample-parental-control) | - | Writes access control |
+| [dns-filter](https://github.com/cpecontainers/app-sample-dns-filter) | Tables a Controller adds rows to | Writes firewall rules and DHCP |
+| [iot-guard](https://github.com/cpecontainers/app-sample-iot-guard) | Events | Reads connections, blocks devices |
 
-### 2. A data model client the firmware lends the app
+The [usp](https://github.com/cpecontainers/usp) library does both jobs
+with no dependencies.
 
-Some firmware has its own internal bus for the data model, older than
-USP or beside it, and puts a client for it inside the app's container:
-a command-line tool, a library, a socket.
+## How the sockets reach an app
 
-It works, and it ties the app to that firmware. Keep it at the edge:
-have the app run a command named in its configuration and read the
-answer, so the binary is the same everywhere and only the configuration
-knows the firmware. Do not compile a vendor's protocol into an app
-meant for more than one gateway.
-
-### 3. The Linux underneath
-
-`/proc`, `/sys` and netlink describe whatever the container is allowed
-to see. Two cautions:
-
-- Unless the runtime virtualises it, `/proc` is the gateway's, so CPU
-  and memory figures describe the whole gateway. Check, because it
-  changes what the numbers mean.
-- A container with its own network sees its own interfaces, not the
-  gateway's. Counters read there are the container's.
-
-### 4. Nothing
-
-Many runtimes give an app none of the above. The app then measures what
-it can from where it sits, and carries its own path out: a collector's
-address, a credential for it, and a way to be given settings. That is
-three things to design, deliver and keep secret per gateway, and it is
-the common case on gateways without USP.
-
-## Which one a gateway has
-
-Find out, in this order:
-
-1. Does the gateway speak USP at all? `Device.LocalAgent.` answers.
-2. Which sockets does its Broker listen on?
-   `Device.UnixDomainSockets.UnixDomainSocket.` lists them, with
-   whether each asks for authentication.
-3. Does the runtime put them in the container? On some it is automatic
-   and on others the install asks for it.
-4. Try it. Register an object, or read one path. A socket in a table is
-   not a socket the app can use.
-
-What the three open firmwares did, with the sample apps:
-
-| | prplOS 5.2.1 | OpenWrt 24.10.8, iopsys stack, as cpe-labs builds it | RDK-B 2026Q1 |
+| | prplOS | OpenWrt, iopsys stack | RDK-B |
 |---|---|---|---|
-| Socket for Services | Yes | Yes | Not tried with these samples |
-| Socket for clients | Yes | No | Not tried |
-| Reaches the container | When the install asks, with `HostObject` | Always | The package mounts what it wants |
-| `Device.Hosts.` to read | Yes | Not in the data model | Not tried |
+| The Broker offers both sockets | Yes | Not as shipped. Its configuration has no setting for them. They can be added to obuspa's own database | Yes |
+| They get into the container | The install asks, with `HostObject` | An app installed as a bundle tar mounts them in its `config.json`. One installed as an image cannot ask | The bundle mounts them in its `config.json` |
+| Tried by | Every sample below, and lmap and inventory | usp-metrics, parental-control, dns-filter, iot-guard | Every sample below, and lmap, inventory, bfd and ipoe-health |
+
+On prplOS the install argument is:
+
+```
+HostObject=[{Source="/var/run/usp", Destination="/run/usp", Options="type=mount,bind,create=dir"}]
+```
+
+**cpe-labs makes OpenWrt easier than it is.** Its harness adds both
+sockets to the Broker and mounts them into every container, so an image
+installed there has them without asking. On a gateway running the iopsys
+stack, ask its vendor for the sockets, or check.
+
+## What is in the data model
+
+The path is standard and the table may still not be there.
+
+| | prplOS | OpenWrt, iopsys stack | RDK-B |
+|---|---|---|---|
+| The devices in the home, `Device.Hosts.Host.` | Yes | Yes, with the `hostmngr` package | Yes |
+| Block a device, `Device.Hosts.AccessControl.` | Yes. One row for each MAC address, and a second is refused | Yes, with `hostmngr` | No. Its own `Device.X_Comcast_com_ParentalControl.ManagedDevices.` does the job |
+| Firewall rules, `Device.Firewall.Chain.` | Yes | Yes, with `firewallmngr` | No. Its parental control blocks sites and services |
+| Send the home's DNS to an app | By a port forward at install | By changing the DHCP pool's DNS server | By XDNS, `Device.X_RDKCENTRAL-COM_XDNS.` |
+| Every connection being forwarded | `Device.X_PRPLWARE-COM_ConnectionTrackingQuery.RetrieveFlows()` | Not in the data model. `/proc/net/nf_conntrack` on the gateway's network | Not in the data model. The same file |
+
+RDK-B's USP agent, as shipped, shows only the switches and counts of the
+parental control tables, so nothing can add a row over USP. The build has
+to list their rows. cpe-labs does.
+
+Write an app to try the standard path, then the firmware's own, then to
+say plainly that it can do neither. iot-guard and parental-control both
+do.
+
+## Writing an app that lasts
+
+Each of these cost a sample a bug.
+
+- **Use an endpoint ID for each connection.** An app that opened two
+  connections under one ID had the second fail, and went on without the
+  data it was for.
+- **Expect the gateway to be there after you.** At boot an app can be
+  running before the Broker is, and before the tables are filled. When
+  the USP agent on prplOS restarted, the host table read as empty for a
+  while. Keep what you knew, and ask again.
+- **Send a list in one message.** The gateway applies each message as one
+  change. On the iopsys stack one that touches the firewall takes about
+  eight seconds. dns-filter's 17 rules took one reload in one message, and
+  36 reloads sent a row at a time.
+- **Keep an answer under about 200 KB.** On prplOS an answer of 207 KB
+  arrived and a longer one came back empty, with no error.
+- **Check a count and a filter before trusting them.** `RetrieveFlows()`
+  asked for 200 connections gives 199, and its `SourceIP` filter finds
+  nothing for a device in the home.
+- **Undo what you did when you are stopped, quickly.** RDK-B's Dobby, as
+  shipped, kills an app half a second after asking it to stop. iot-guard
+  keeps a connection open while it has a device blocked, so that letting
+  the device go takes one message.
+- **Mark your rows.** Give each an `Alias` that starts with your app's
+  name, and never touch one that does not. After a crash that is how you
+  find what you left.
 
 ## What the client socket trusts
 
-On prplOS 5.2.1 a program that opened the unauthenticated client
-socket was not asked who it was. It read every path it asked for, and
-it added, changed and deleted rows of `Device.Hosts.AccessControl.`.
-The same Broker also lists authenticated sockets, which these samples
-did not use.
+None of the three asked the samples who they were. A program that opens
+the unauthenticated client socket can read and write what the Broker
+allows any Controller, which here was everything the samples tried:
+access control, firewall rules, DHCP settings. prplOS also lists
+authenticated sockets, which no sample has used.
 
-So a gateway that mounts that socket into an app's container is
-trusting the app with its data model, whatever the app says about
-itself. Two consequences:
-
-- **For whoever installs apps:** mounting the client socket is a grant
-  of the gateway, not a convenience. Give it to apps you would give the
-  gateway to.
-- **For an app's author:** say in the README exactly which paths the
-  app reads and which it writes, and keep to it. The portal sample
-  reads four objects and has no code that writes. The parental control
-  sample writes one table, and only rows it made. Nobody can check a
-  promise that is not written down.
+- **If you install apps:** mounting the client socket grants the gateway.
+  Give it to apps you would give the gateway to.
+- **If you write one:** say in the README which paths the app reads and
+  which it writes, and keep to it.
 
 ## Accepting a setting is not acting on it
 
-A write that succeeds has been stored. Whether the gateway then does
-anything is a separate question, answered only by watching.
+A write that succeeds has been stored. Whether the gateway does anything
+is a separate question, answered only by watching the home.
 
-On prplOS 5.2.1, with a device on the gateway's LAN to watch, a row in
-`Device.Hosts.AccessControl.` became a firewall rule on that device's
-MAC address within seconds, and the device lost the internet and kept
-the gateway. A row for an address the gateway had never seen produced no
-rule until the device appeared.
+On all three firmwares a blocked device lost the internet within seconds,
+as seen from the device. But the first version of parental-control wrote
+its blocked hours under `AccessPolicy` `Deny`, where TR-181 says a
+schedule is ignored. The rows read back exactly as written, and the
+device was blocked all day. The harnesses can put a device in the home
+for this: `HOME_DEVICE=1`.
 
-The same test caught an app getting the standard wrong. Under
-`AccessPolicy` `Deny`, TR-181 says a schedule is ignored and the device
-is blocked at all hours. A schedule means something only under `Allow`,
-where each row is a time the device may be online. The parental control
-sample wrote its blocked hours under `Deny`, read back exactly as
-written, and blocked the device all day. Reading the table would never
-have shown it. Watching the device did.
+## Where there is no Broker
 
-So an app that changes the gateway reports what it wrote, and its
-compatibility record says separately whether the effect was seen.
+- **`/proc` and `/sys`** describe whatever the container can see. CPU and
+  memory are usually the whole gateway's. Interfaces and connections are
+  the container's own, unless it shares the gateway's network.
+- **A client the firmware lends the app** for a bus of its own ties the
+  app to that firmware. Keep it at the edge: a command named in the
+  configuration.
+- **Nothing.** The app carries its own path out: a collector's address, a
+  credential for it, and a way to be given settings. For gateways that
+  cannot run a container at all, see
+  [Apps on gateways with no app runtime](legacy.md).
 
-## Choosing
+## Finding out what a gateway has
 
-- The app only has results to report: be a **Service** where there is a
-  Broker, and carry a collector path for where there is not.
-- The app needs what the gateway knows: it needs the **client** socket,
-  which limits it to gateways that offer one. Say so, and have it serve
-  something useful and honest where it cannot read.
-- The app changes the gateway: all of the above, and treat every write
-  as unproven until its effect has been watched on that build.
+1. `Device.LocalAgent.` answers if the gateway speaks USP.
+2. `Device.UnixDomainSockets.UnixDomainSocket.` lists the Broker's
+   sockets, and whether each asks for authentication.
+3. Install an app that uses them. A socket in a table is not a socket the
+   app can use. portal shows what the client socket can read, on a page.
+4. For each table you rely on, read it on that build, then watch what a
+   write does.

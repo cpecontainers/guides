@@ -30,7 +30,9 @@ table at the end scores three open firmwares against it.
   is not reported costs the integrator a day.
 - The app starts when installed, starts again after a reboot, and is
   stopped when removed. Send it SIGTERM and give it a few seconds: an
-  app that changes the gateway uses them to undo what it did.
+  app that changes the gateway uses them to undo what it did. Half a
+  second, which one runtime gives, is not a few: a device an app had
+  blocked stayed blocked when the app was removed.
 
 ### 2. Settings at install
 
@@ -65,6 +67,11 @@ is fine if it is known; the app should be able to tell which it has.
   exist for this.
 
 Most apps need none. The ones that measure need exactly this one.
+
+- Who decides is the operator, at install. Where the package's own
+  `config.json` sets its network, mounts and capabilities and nothing
+  checks them, installing an app is trusting its author with the gateway.
+  Check a signature, and show the operator what the package asks for.
 
 ### 5. Permission to send what it measures with
 
@@ -126,7 +133,20 @@ objects of its own, one for an app to read or change the gateway's.
 [Reaching the gateway's data model](data-model.md) says what each
 trusts. Offer the first to every app. Offer the second deliberately.
 
-### 10. The same thing on every build
+### 10. A way to see the home's connections, without the network
+
+An app that looks for infected devices needs to know who each device
+contacts. The simple way to give it that is to put it on the gateway's
+own network, where it can read the connection table and everything else.
+prplOS has a better one: a command in the data model that answers with
+the connections, `RetrieveFlows()`. The app needs no privilege and no part
+of the gateway's network. If you add one, let it be filtered by device and
+read in pages, and answer in full or with an error.
+
+Connections the hardware has taken over belong in the answer too. The
+kernel saw the first packet of each.
+
+### 11. The same thing on every build
 
 An app runtime that exists on one operator's build and not another's
 of the same hardware is a runtime the app's author cannot plan for. If
@@ -151,21 +171,28 @@ the argument that provides it.
 
 ## Three open firmwares against the list
 
-Observed with the sample apps, emulated. The builds are named in
-[Three ecosystems compared](ecosystems.md).
+Observed with the sample apps, emulated, and last checked on 27 December
+2026. This is each firmware **as shipped**. cpe-labs patches some of it so
+that apps can be tried, and
+[Three ecosystems compared](ecosystems.md), which names the builds, lists
+what it changes.
 
 | | prplOS 5.2.1 | OpenWrt 24.10.8, iopsys stack | RDK-B 2026Q1 |
 |---|---|---|---|
-| 1. Lifecycle | Yes | Yes | Not restarted after a reboot |
-| 2. Settings at install | Yes | Dropped on a first install, as shipped | No: built into the package |
-| 3. A network, stated | Only if asked for, and silent if not | Yes, on the LAN | The gateway's own, or none, as the package says |
-| 3. A resolver | Yes | No file; the gateway answers | If the package mounts it |
-| 4. Privileges by asking | Not tried | Not tried | The package decides |
+| 1. Install and remove by the standard call | Yes | Installs. Its uninstall fails | With a build option RDK's apps layer sets |
+| 1. Update by the standard call | Replaces the app, which loses its network | No | No |
+| 1. Back after a reboot | Yes | Yes | No. Installed, but idle until `SetRequestedState()` starts it |
+| 1. Time to clean up when stopped | Yes | No | Half a second |
+| 2. Settings at install | Yes | Dropped on a first install | No: built into the package |
+| 3. A network, stated | Only if asked for, and silent if not | An image: yes, on the LAN. A bundle: the gateway's own | The gateway's own, or what the package asks for |
+| 3. A resolver | Yes | No file. The gateway answers | If the package mounts it |
+| 4. Privileges by asking | Not tried | An image cannot ask. A bundle takes what it wants | The package takes what it wants |
 | 5. Permission to send | By naming `Wan` at install | Yes | Yes |
-| 6. Limits readable | Storage yes, memory reads -1 | Not looked at | Not looked at |
-| 7. Image by reference | Yes, one architecture per tag | Yes, multi-architecture | No: a bundle over HTTP |
-| 8. Output in the log | No | Yes | Not looked at |
-| 9. Broker sockets | Both, if the install asks | The one for Services | Both, if the package binds them in |
+| 6. Limits readable | Storage yes, memory reads -1 | Yes, the whole gateway's | Not looked at |
+| 7. Image by reference | Yes, one architecture per tag | Yes, multi-architecture | No: a bundle over plain HTTP |
+| 8. Output in the log | No. An app can log to `/dev/log` | Yes, for an image | No |
+| 9. Broker sockets | Both, if the install asks | Not offered by its configuration | Both, if the package mounts them |
+| 10. The home's connections | By asking, over USP | To a bundle on the gateway's network | To a bundle on the gateway's network |
 
 "Not tried" and "not looked at" mean exactly that. An empty cell would
 have looked like a pass.

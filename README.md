@@ -24,8 +24,9 @@ gateways are prplOS, OpenWrt and RDK-B, emulated in the
 [cpe-labs](https://github.com/ispx-limited/cpe-labs) harnesses, which
 anyone can run again.
 
-That is also the limit. Nothing here was measured on hardware, and
-nothing describes a vendor's own firmware. The two guides on gateways
+That is also the limit. The harnesses are emulated and patched, and say
+what they patch. Nothing about apps in containers was measured on hardware,
+and nothing describes a vendor's own firmware. The two guides on gateways
 with no app runtime were proven on OpenWrt as a stand-in for the closed
 firmware they are for, and say so. Where a guide gives general
 advice that goes beyond those three, it says so.

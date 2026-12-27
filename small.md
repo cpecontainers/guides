@@ -8,24 +8,30 @@ aim at, and it is reachable.
 
 ## What the samples weigh
 
-All built the same way, measured on prplOS 5.2.1. Binaries are the
-32-bit Arm build; memory is resident, to the nearest ten kilobytes.
+All built the same way. Binaries are the 32-bit Arm build of each app's
+latest release on 27 December 2026. Memory is resident on prplOS 5.2.1, to
+the nearest ten kilobytes, from each app's compatibility record.
 
 | App | What it carries | Binary | Memory |
 |---|---|---:|---:|
 | The template's heartbeat | An HTTP POST | 364 KB | 340 KB |
-| [probe](https://github.com/cpecontainers/app-sample-probe) | DNS, a ping socket, HTTP | 383 KB | 360 KB |
-| [usp-metrics](https://github.com/cpecontainers/app-sample-usp-metrics) | A USP Service | 397 KB | 390 KB |
+| [probe](https://github.com/cpecontainers/app-sample-probe) | DNS, a ping socket, HTTP | 385 KB | 360 KB |
 | [portal](https://github.com/cpecontainers/app-sample-portal) | A USP client and an HTTP server | 406 KB | 340 KB |
-| [parental-control](https://github.com/cpecontainers/app-sample-parental-control) | A USP client, HTTP and a JSON parser | 434 KB | 420 KB |
+| [usp-metrics](https://github.com/cpecontainers/app-sample-usp-metrics) | A USP Service | 407 KB | 390 KB |
+| [device-identity](https://github.com/cpecontainers/app-sample-device-identity) | A USP Service and a client | 427 KB | 420 KB |
 | [bufferbloat](https://github.com/cpecontainers/app-sample-bufferbloat) | DNS, HTTP and several threads | 442 KB | 440 KB |
+| [parental-control](https://github.com/cpecontainers/app-sample-parental-control) | A USP client, HTTP and a JSON parser | 452 KB | 420 KB |
+| [inventory](https://github.com/cpecontainers/app-sample-inventory) | A Service, and the gateway's package list | 477 KB | 1,060 KB |
+| [lmap](https://github.com/cpecontainers/app-sample-lmap) | A Service with a tree of tables, a client | 558 KB | 940 KB |
+| [iot-guard](https://github.com/cpecontainers/app-sample-iot-guard) | The same, and the home's connections | 578 KB | 1,150 KB |
+| [dns-filter](https://github.com/cpecontainers/app-sample-dns-filter) | The same, and a DNS server | 627 KB | 760 KB |
 
 The floor is about 360 KB: that is a Rust program that does almost
 nothing, statically linked. Everything an app does on top of it costs
 tens of kilobytes, not hundreds, as long as it brings no large library.
 
 For scale, [reflex](https://github.com/ispx-limited/reflex), a full
-measurement agent with TLS, is 1.25 MB.
+measurement agent with TLS, is 1.43 MB.
 
 ## The image is the binary
 
@@ -37,7 +43,7 @@ One static binary in an empty image.
   library, no base layer. What the image holds is what the gateway
   stores, unpacks and loads.
 - **Build for the architectures gateways have:** 32-bit Arm, 64-bit
-  Arm, and x86-64 for testing. A 64-bit chip often runs 32-bit
+  Arm, big-endian 64-bit MIPS, and x86-64 for testing. A 64-bit chip often runs 32-bit
   userland, so the 32-bit build matters most.
 
 The consequence is that the app cannot run anything it did not bring.
@@ -84,8 +90,8 @@ and a handful of blocking threads does what an event loop would.
 
 ## Memory
 
-A small binary can still use a lot of memory. What keeps the samples
-under half a megabyte:
+A small binary can still use a lot of memory. What keeps most of
+the samples under half a megabyte, and all of them near one:
 
 - **Fixed buffers.** One 16 KB buffer per stream, reused. Nothing
   received is kept.
@@ -95,9 +101,10 @@ under half a megabyte:
   timeout: 4 KB for a request's head, 64 KB for a policy document.
 - **Small thread stacks.** A thread's default stack is megabytes of
   address space. Ask for what it needs: 96 KB was enough for a stream.
-- **Few threads.** One where one will do. Five of the six samples run
-  on one or two.
-- **No state on disk.** Flash wears, and an app's writes share it with
+- **Few threads.** One where one will do, and one more for each thing the
+  app waits on.
+- **No state on disk,** beyond the settings a Controller wrote, and those
+  only when they change. Flash wears, and an app's writes share it with
   the gateway's configuration.
 
 ## Make it a test
